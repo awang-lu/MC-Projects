@@ -2,4 +2,11 @@
 
 Detailed implementation plans go in this directory.
 
-No implementation plan has been approved yet. The next step after reviewing the design docs is to write a phase 1 implementation plan for `RPGCore`.
+## Available Plans
+
+- `phase-1-implementation-plan.md`: Build the first NeoForge `RPGCore` mod with persistent RPG XP and leveling.
+
+## Current Status
+
+- Phase 1 design is approved.
+- Phase 1 implementation plan is written and ready for user review.
