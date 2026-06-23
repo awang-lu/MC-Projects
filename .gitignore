@@ -1,0 +1,16 @@
+# Gradle and Java build output
+.gradle/
+build/
+out/
+
+# NeoForge run directories
+runs/
+run/
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# OS files
+.DS_Store
