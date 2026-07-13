@@ -33,3 +33,25 @@
 
 - 用户 review 实施计划。
 - 实施计划通过后，再创建 NeoForge `rpgcore/` 工程并开始写代码。
+
+## 2026-07-13
+
+Implemented RPGCore phase 1.
+
+Completed:
+
+- Generated `rpgcore/` as a NeoForge 1.21.11 project.
+- Added persistent player RPG data with `level`, `xp`, and `totalXp`.
+- Added pure leveling logic with automated tests.
+- Added `/rpg level`.
+- Added operator-only `/rpg addxp <amount>`.
+- Added hostile mob kill XP rewards.
+- Verified client startup.
+- Verified dedicated server startup.
+- Verified data persistence after leaving and rejoining.
+- Verified data survives player death.
+
+Notes:
+
+- Phase 1 still intentionally excludes professions, skills, custom UI, custom items, custom mobs, config files, and production server packaging.
+- Minecraft 1.21.5+ API changes encountered: permission system moved from `hasPermission(int)` to `PermissionSet`/`PermissionLevel`/`Permission.HasCommandLevel`; `Enemy` interface moved to `net.minecraft.world.entity.monster.Enemy`; Gradle 9.x requires explicit `junit-platform-launcher` dependency.
