@@ -20,7 +20,7 @@
 - 使用 NeoForge，而不是 Paper 插件服或纯数据包。
 - 使用 Minecraft 1.21.11 和 NeoForge 26.1 文档路线。
 - 使用 Java 25。
-- 先开发一个核心 Mod: `RPGCore`。
+- 先开发一个核心 Mod: `RPGCore`（Phase 1 已完成，2026-07-13）。
 - 后续再考虑职业、技能、装备词条、任务、Boss、副本、整合包和服务端部署。
 
 ## 文档目标

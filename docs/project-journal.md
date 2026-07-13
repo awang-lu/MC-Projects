@@ -55,3 +55,10 @@ Notes:
 
 - Phase 1 still intentionally excludes professions, skills, custom UI, custom items, custom mobs, config files, and production server packaging.
 - Minecraft 1.21.5+ API changes encountered: permission system moved from `hasPermission(int)` to `PermissionSet`/`PermissionLevel`/`Permission.HasCommandLevel`; `Enemy` interface moved to `net.minecraft.world.entity.monster.Enemy`; Gradle 9.x requires explicit `junit-platform-launcher` dependency.
+- All 10 acceptance criteria verified: client/server startup, `/rpg level`, `/rpg addxp`, hostile mob XP, passive entity no XP, data persistence, death preservation.
+- 9 unit tests passing (4 PlayerRpgData + 5 LevelingService).
+- Source files: 7 production classes + 2 test classes, under `rpgcore/src/main/java/com/awang/rpgcore/`.
+
+下一步：
+
+- 用户决定 Phase 2 方向（职业、技能、自定义物品、Boss、自定义 UI 等）。

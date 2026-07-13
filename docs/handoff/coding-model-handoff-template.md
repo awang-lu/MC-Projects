@@ -62,3 +62,14 @@ Tell the model to stop and ask rather than guessing if it is unsure about:
 - Player death clone behavior
 - Command registration APIs
 - Dedicated server setup
+
+## Known API Changes (Minecraft 1.21.5+ / NeoForge 26.1)
+
+The following APIs differ from what older NeoForge/Minecraft tutorials describe. Coding models must use the new APIs:
+
+| Concern | Old API (pre-1.21.5) | New API (1.21.5+ / 1.21.11) |
+|---|---|---|
+| Permission check | `source.hasPermission(2)` | `source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS))` |
+| Hostile mob marker | `net.minecraft.world.entity.Enemy` | `net.minecraft.world.entity.monster.Enemy` |
+| JUnit launcher (Gradle 9) | Implicit | Add `testRuntimeOnly "org.junit.platform:junit-platform-launcher"` |
+| Test Minecraft deps | N/A | Unit tests using Minecraft classes need NeoForge on test classpath; prefer pure-Java tests without Minecraft deps |
