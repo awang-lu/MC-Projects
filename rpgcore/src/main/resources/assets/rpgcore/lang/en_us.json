@@ -1,0 +1,13 @@
+{
+  "itemGroup.rpgcore": "Example Mod Tab",
+  "block.rpgcore.example_block": "Example Block",
+  "item.rpgcore.example_item": "Example Item",
+
+  "rpgcore.configuration.title": "RPGCore Configs",
+  "rpgcore.configuration.section.rpgcore.common.toml": "RPGCore Configs",
+  "rpgcore.configuration.section.rpgcore.common.toml.title": "RPGCore Configs",
+  "rpgcore.configuration.items": "Item List",
+  "rpgcore.configuration.logDirtBlock": "Log Dirt Block",
+  "rpgcore.configuration.magicNumberIntroduction": "Magic Number Text",
+  "rpgcore.configuration.magicNumber": "Magic Number"
+}
