@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minecraft Mod / Plugin 开发学习资源</title>
+<style>
+  :root {
+    --bg: #faf9f7; --surface: #ffffff; --text: #1a1a1a; --text-muted: #6b6b6b;
+    --border: #e5e0d8; --accent: #2563eb; --accent-dim: #eff6ff;
+    --code-bg: #f4f1ec; --aside-bg: #fef9f0; --aside-border: #f0c060;
+    --tip-bg: #f0fdf4; --tip-border: #22c55e;
+    --warn-bg: #fef2f2; --warn-border: #ef4444;
+    --neo-bg: #fef9f0; --paper-bg: #f0f7fb; --fabric-bg: #f5f3ff;
+    --sidebar-w: 260px;
+    --env-bg:#fdfaf2; --env-border:#e2d5b0;
+    --tag-neoforge:#d4760a; --tag-paper:#2563eb; --tag-fabric:#7c3aed; --tag-java:#16a34a; --tag-tool:#6b7280;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 15px; line-height: 1.75; color: var(--text); background: var(--bg); display: flex;
+  }
+  /* Sidebar */
+  nav {
+    position: fixed; top:0; left:0; width: var(--sidebar-w); height: 100vh;
+    background: #1e293b; color: #94a3b8; overflow-y: auto; z-index: 10;
+    padding: 28px 0 40px; font-size: 13px; line-height: 1.6;
+  }
+  nav h2 { color: #fff; font-size: 15px; padding: 0 22px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 8px; }
+  nav a { color: #94a3b8; text-decoration: none; display: block; padding: 3px 22px; }
+  nav a:hover, nav a:focus { color: #fff; background: rgba(255,255,255,0.06); }
+  nav .section { margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); }
+
+  /* Main */
+  main { margin-left: var(--sidebar-w); max-width: 900px; padding: 48px 56px 120px; width: 100%; }
+  h1 { font-size: 32px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.5px; }
+  h1 + p { color: var(--text-muted); margin-bottom: 32px; font-size: 14px; }
+  h2 { font-size: 22px; font-weight: 700; margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+  h3 { font-size: 17px; font-weight: 700; margin: 28px 0 10px; }
+  h4 { font-size: 14px; font-weight: 700; margin: 20px 0 6px; }
+
+  p, li { margin-bottom: 10px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Tags */
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 700; margin-right: 4px; }
+  .tag-nf { background: #fff7ed; color: var(--tag-neoforge); }
+  .tag-pp { background: #eff6ff; color: var(--tag-paper); }
+  .tag-fb { background: #f5f3ff; color: var(--tag-fabric); }
+  .tag-ja { background: #f0fdf4; color: var(--tag-java); }
+  .tag-tl { background: #f9fafb; color: var(--tag-tool); }
+
+  /* Cards */
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 20px 24px; margin: 16px 0;
+  }
+  .card h4 { margin-top: 0; }
+
+  .free   { background: #f0fdf4; color: #166534; border-radius: 4px; padding: 2px 6px; font-size: 11px; font-weight: 700; }
+  .paid   { background: #fef2f2; color: #991b1b; border-radius: 4px; padding: 2px 6px; font-size: 11px; font-weight: 700; }
+  .en-tag { background: #e2e8f0; color: #475569; border-radius: 4px; padding: 1px 5px; font-size: 10px; }
+  .zh-tag { background: #e0f2fe; color: #0369a1; border-radius: 4px; padding: 1px 5px; font-size: 10px; }
+
+  /* Resource table */
+  .res-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  .res-table thead { background: #f8f5ef; }
+  .res-table th { text-align: left; padding: 10px 14px; font-weight: 700; border-bottom: 2px solid var(--border); }
+  .res-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .res-table tr:last-child td { border-bottom: none; }
+  .res-table td:first-child { white-space: nowrap; font-weight: 600; }
+
+  /* Environment cards */
+  .env { background: var(--env-bg); border: 1px solid var(--env-border); border-radius: 6px; padding: 14px 18px; margin: 10px 0; }
+  .env strong { color: #7a5000; }
+
+  /* Flow */
+  .flow { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px 24px; margin: 12px 0; font-family: monospace; font-size: 13px; white-space: pre; line-height: 2.1; overflow-x: auto; }
+
+  /* Aside */
+  .aside { background: var(--aside-bg); border-left: 4px solid var(--aside-border); padding: 10px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
+  .tip   { background: var(--tip-bg);   border-left: 4px solid var(--tip-border);   padding: 10px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
+  .warn  { background: var(--warn-bg);  border-left: 4px solid var(--warn-border);  padding: 10px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
+  .aside::before { content: "💡 "; }
+  .tip::before   { content: "✅ "; }
+  .warn::before  { content: "⚠️ "; }
+
+  /* Comparison grid */
+  .cmp { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 16px 0; font-size: 14px; }
+  .cmp > div { background: var(--surface); padding: 10px 14px; text-align: center; }
+  .cmp > .cmp-hd { background: #f8f5ef; font-weight: 700; }
+
+  /* Checklist */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 6px 0; padding-left: 28px; position: relative; }
+  .checklist li::before { content: "▸"; position: absolute; left: 6px; color: var(--accent); }
+
+  @media (max-width: 900px) {
+    nav { display: none; }
+    main { margin-left: 0; padding: 24px 20px 80px; }
+    .cmp { grid-template-columns: repeat(2,1fr); font-size: 13px; }
+  }
+
+  /* Utility */
+  .mt-sm { margin-top: 8px; }
+  .mb-sm { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <h2>📚 学习资源</h2>
+  <a href="#新人路线建议">新人路线建议</a>
+  <a href="#neoforge-mod-开发" class="section">NeoForge Mod 开发</a>
+  <a href="#paperspigot-插件开发" class="section">Paper/Spigot 插件</a>
+  <a href="#fabric-mod-开发" class="section">Fabric Mod 开发</a>
+  <a href="#java-基础" class="section">Java 基础</a>
+  <a href="#技术对比速查" class="section">技术对比速查</a>
+  <a href="#必备工具" class="section">必备工具</a>
+  <a href="#社区与求助" class="section">社区与求助</a>
+</nav>
+
+<main>
+
+<h1>📚 Minecraft Mod / Plugin 开发学习资源</h1>
+<p>中文 + 英文资源汇总，覆盖 NeoForge、Fabric、Paper/Spigot 插件开发。&nbsp; 最近更新：2026-07-13</p>
+
+<!-- ════════════════════════════════════════════ -->
+<h2 id="新人路线建议">🗺 新人路线建议</h2>
+
+<div class="flow">
+第一步：Java 基础
+  └→ 如果还不熟悉 Java，先补基础（见"Java 基础"章节）
+
+第二步：选一条路线深入
+  ├→ <strong>Mod 开发 → NeoForge</strong>（你现在的方向）
+  │   1. 先看 NeoForge 官方文档 Getting Started
+  │   2. 跟着 Kaupenjoe 的视频教程动手做
+  │   3. 遇到不懂的 API 查官方文档
+  │
+  └→ <strong>插件开发 → Paper</strong>
+      1. 先看 PaperMC 官方文档 Getting Started
+      2. 跟着 Udemy 课程或 Paper 文档写的示例做
+      3. 研究其他插件的源码</div>
+
+<!-- ════════════════════════════════════════════ -->
+<h2 id="neoforge-mod-开发">🦊 NeoForge Mod 开发</h2>
+<p>你当前正在使用的技术栈。Minecraft 1.21.11 + NeoForge 26.1。</p>
+
+<h3>📘 官方文档（必读）</h3>
+<table class="res-table">
+<thead><tr><th>资源</th><th>语言</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><a href="https://docs.neoforged.net/docs/gettingstarted/">NeoForge 官方文档</a></td><td><span class="en-tag">EN</span></td><td>入门、注册系统、事件、数据存储、网络、UI、世界生成</td></tr>
+<tr><td><a href="https://docs.neoforged.net/docs/datastorage/attachments/">Data Attachments 文档</a></td><td><span class="en-tag">EN</span></td><td>本项目 Phase 1 的核心数据持久化方案</td></tr>
+<tr><td><a href="https://docs.neoforged.net/docs/concepts/events">Events 文档</a></td><td><span class="en-tag">EN</span></td><td>事件总线系统，Mod 与游戏交互的基础</td></tr>
+<tr><td><a href="https://github.com/neoforged/NeoForge">NeoForge 源码仓库</a></td><td>—</td><td>遇到 API 问题时直接看源码</td></tr>
+<tr><td><a href="https://github.com/neoforged/ModDevGradle">ModDevGradle 文档</a></td><td><span class="en-tag">EN</span></td><td>Gradle 插件配置说明</td></tr>
+<tr><td><a href="https://neoforged.net/mod-generator/">NeoForge Mod Generator</a></td><td>—</td><td>在线生成 Mod 项目骨架</td></tr>
+</tbody>
+</table>
+
+<h3>🎓 视频教程</h3>
+
+<div class="card">
+  <h4>Kaupenjoe — 最推荐的 NeoForge 教程 <span class="en-tag">EN</span></h4>
+  <table class="res-table" style="margin-bottom:0;">
+  <thead><tr><th>资源</th><th>费用</th><th>说明</th></tr></thead>
+  <tbody>
+  <tr><td><a href="https://youtube.com/@Kaupenjoe">YouTube 频道</a></td><td><span class="free">免费</span></td><td>76K+ 订阅，NeoForge 26.X 系列</td></tr>
+  <tr><td><a href="https://courses.kaupenjoe.net/p/26-x-modding-bundle">26.X Bundle 付费课程</a></td><td><span class="paid">~$70</span></td><td>250+ 节课、50+ 小时：物品/方块/工具/盔甲/方块实体/GUI/网络/世界生成/自定义生物/JEI 兼容</td></tr>
+  <tr><td><a href="https://github.com/Tutorials-By-Kaupenjoe/NeoForge-Tutorial-26.X">GitHub 教程源码</a></td><td><span class="free">免费</span></td><td>每节课的完整源码</td></tr>
+  </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h4>DaggerSpell's NeoForge Modding Mastery — 大学式课程 <span class="en-tag">EN</span> <span class="free">免费</span></h4>
+  <p style="margin-bottom:6px;">📍 <a href="https://daggerspell.github.io/MinecraftModdingCourse/">https://daggerspell.github.io/MinecraftModdingCourse/</a></p>
+  <p style="margin-bottom:0; color:var(--text-muted);">文字 + 实验 + 项目，四个学期覆盖从基础到专业开发</p>
+</div>
+
+<h3>📺 中文视频教程（Bilibili）</h3>
+<table class="res-table">
+<thead><tr><th>UP 主</th><th>链接</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>Besson 系列</td><td><a href="https://www.bilibili.com/video/BV1bbFazXE1V/">BV1bbFazXE1V</a></td><td>21+ 集：环境搭建、物品、方块、战利品、配方、数据生成、食物、燃料、工具、盔甲、作物</td></tr>
+<tr><td>阿龙 系列</td><td><a href="https://www.bilibili.com/video/BV1AJNj6AEJf/">BV1AJNj6AEJf</a></td><td>20+ 集：DataComponent 系统、方块实体、GUI、网络、Jade 集成，NeoForge 26.1.2</td></tr>
+</tbody>
+</table>
+
+<h3>📝 中文文章</h3>
+<table class="res-table">
+<thead><tr><th>文章</th><th>地址</th></tr></thead>
+<tbody>
+<tr><td>5步精通 NeoForge</td><td><a href="https://blog.gitcode.com/cc86e103ddbacdbaba54796217f654b6.html">gitcode.com</a></td></tr>
+<tr><td>NeoForge vs Forge vs Fabric 对比</td><td><a href="https://www.mczfw.com/blog/10094.html">mczfw.com</a></td></tr>
+<tr><td>Mod 开发入门：需要哪些技能</td><td><a href="https://www.mczfw.com/blog/11039.html">mczfw.com</a></td></tr>
+</tbody>
+</table>
+
+<!-- ════════════════════════════════════════════ -->
+<h2 id="paperspigot-插件开发">📄 Paper/Spigot 插件开发</h2>
+<p>如果你之后想做<strong>纯服务端插件</strong>（不需要客户端装 Mod），这是主流路线。</p>
+
+<h3>📘 官方文档</h3>
+<table class="res-table">
+<thead><tr><th>资源</th><th>语言</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><a href="https://docs.papermc.io/paper/dev/">PaperMC 开发者文档</a></td><td><span class="en-tag">EN</span></td><td>官方权威：项目搭建、plugin.yml、命令/事件/实体 API、GUI、配置、数据库、调试</td></tr>
+<tr><td><a href="https://docs.papermc.io/paper/dev/getting-started/">PaperMC Getting Started</a></td><td><span class="en-tag">EN</span></td><td>从零搭建开发环境</td></tr>
+<tr><td><a href="https://www.spigotmc.org/wiki/spigot/">Spigot 官方文档</a></td><td><span class="en-tag">EN</span></td><td>社区 wiki，覆盖基础 API</td></tr>
+<tr><td><a href="https://hub.spigotmc.org/javadocs/bukkit/">Bukkit API Javadoc</a></td><td><span class="en-tag">EN</span></td><td>API 参考</td></tr>
+</tbody>
+</table>
+
+<h3>🎓 课程</h3>
+<table class="res-table">
+<thead><tr><th>资源</th><th>费用</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><a href="https://www.udemy.com/course/develop-minecraft-plugins-java-programming/">Udemy: Develop Minecraft Plugins</a></td><td><span class="paid">付费</span></td><td>⭐4.7（16,000+ 学生），从 Java 基础讲到 Spigot/Paper/Bukkit/BungeeCord</td></tr>
+<tr><td><a href="https://www.infinitecourses.org/course/udemy-develop-minecraft-plugins">无限课程站 免费版</a></td><td><span class="free">免费</span></td><td>同上课程的免费入口</td></tr>
+</tbody>
+</table>
+
+<div class="warn">
+<strong>不要用旧的 Bukkit/Spigot 教程</strong>（2020 年以前的）。Paper API 已大幅更新。确保教程提到 <strong>Paper API 1.20+</strong> 或 <strong>1.21+</strong>。
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<h2 id="fabric-mod-开发">🧵 Fabric Mod 开发</h2>
+<p>另一个主流 Mod Loader，重量更轻、更新更快。适合客户端优化 Mod 和轻量内容 Mod。</p>
+
+<table class="res-table">
+<thead><tr><th>资源</th><th>语言</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><a href="https://docs.fabricmc.net/">Fabric 官方文档</a></td><td><span class="en-tag">EN</span></td><td>入门、概念、Mixin 教程</td></tr>
+<tr><td><a href="https://wiki.fabricmc.net/tutorial:start">Fabric Wiki 教程</a></td><td><span class="en-tag">EN</span></td><td>Step-by-step 教学</td></tr>
+<tr><td><a href="https://wiki.fabricmc.net/zh_cn:tutorial:start">Fabric Wiki 中文教程</a></td><td><span class="zh-tag">ZH</span></td><td>同上，中文版</td></tr>
+<tr><td><a href="https://github.com/FabricMC/fabric-example-mod">Fabric 示例 Mod 仓库</a></td><td>—</td><td>用来生成新项目的模板</td></tr>
+<tr><td><a href="https://fabricmc.net/develop/">Fabric 项目生成器</a></td><td>—</td><td>在线生成项目骨架</td></tr>
+</tbody>
+</table>
+
+<!-- ════════════════════════════════════════════ -->
+<h2 id="java-基础">☕ Java 基础</h2>
+<p>如果你觉得 Java 语法还不够扎实，建议先花时间补基础再看 Mod 开发教程。</p>
+
+<h3>免费学习资源</h3>
+<table class="res-table">
+<thead><tr><th>资源</th><th>语言</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><a href="https://www.liaoxuefeng.com/wiki/1252599548343744">廖雪峰 Java 教程</a></td><td><span class="zh-tag">ZH</span></td><td>⭐ 国内最推荐的中文 Java 教程，免费、全面、有在线练习</td></tr>
+<tr><td><a href="https://docs.oracle.com/javase/tutorial/">Oracle 官方 Java 教程</a></td><td><span class="en-tag">EN</span></td><td>权威但偏学术</td></tr>
+<tr><td><a href="https://www.w3schools.com/java/">W3Schools Java 教程</a></td><td><span class="en-tag">EN</span></td><td>入门友好，在线可跑代码</td></tr>
+<tr><td><a href="https://www.codecademy.com/learn/learn-java">Codecademy Java</a></td><td><span class="en-tag">EN</span></td><td>交互式学习，边学边写</td></tr>
+</tbody>
+</table>
+
+<h3>Mod 开发最重要的 Java 知识点</h3>
+<div class="card">
+  <ul class="checklist">
+    <li>类（Class）、对象（Object）、接口（Interface）</li>
+    <li>继承（extends）和实现（implements）</li>
+    <li>static vs 实例方法</li>
+    <li>泛型（如 <code>Supplier&lt;AttachmentType&lt;PlayerRpgData&gt;&gt;</code>）</li>
+    <li>Lambda 表达式（如 <code>() -&gt; Component.literal("...")</code>）</li>
+    <li>方法引用（如 <code>RpgCommands::register</code>）</li>
+    <li>Record（Java 14+）</li>
+    <li>instanceof 模式匹配（Java 16+）</li>
+    <li>Maven/Gradle 坐标格式</li>
+    <li>序列化/反序列化概念</li>
+  </ul>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<h2 id="技术对比速查">⚖ 技术对比速查</h2>
+
+<div class="cmp">
+  <div class="cmp-hd"></div>
+  <div class="cmp-hd"><strong>NeoForge</strong></div>
+  <div class="cmp-hd"><strong>Fabric</strong></div>
+  <div class="cmp-hd"><strong>Paper/Spigot</strong></div>
+
+  <div style="text-align:left; font-weight:600;">类型</div>
+  <div>Mod（双端都装）</div>
+  <div>Mod（双端都装）</div>
+  <div>插件（仅服务端）</div>
+
+  <div style="text-align:left; font-weight:600;">能加新物品/方块</div>
+  <div>✅</div><div>✅</div>
+  <div>❌（只能用原版物品模拟）</div>
+
+  <div style="text-align:left; font-weight:600;">能改机制</div>
+  <div>✅（任意层）</div><div>✅（Mixin）</div>
+  <div>✅（API 允许范围内）</div>
+
+  <div style="text-align:left; font-weight:600;">学习曲线</div>
+  <div>中等</div><div>较陡（Mixin）</div><div>较平缓</div>
+
+  <div style="text-align:left; font-weight:600;">玩家需要装</div>
+  <div>✅ 客户端+服务端</div><div>✅ 客户端+服务端</div><div>❌ 仅服务端</div>
+
+  <div style="text-align:left; font-weight:600;">适合场景</div>
+  <div>大型 RPG/机制 Mod</div><div>客户端优化/轻量 Mod</div><div>小游戏/管理/经济插件</div>
+
+  <div style="text-align:left; font-weight:600;">本项目用</div>
+  <div style="color:#d4760a; font-weight:700;">✅ 当前使用</div>
+  <div>❌</div><div>❌</div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<h2 id="必备工具">🛠 必备工具</h2>
+
+<table class="res-table">
+<thead><tr><th>工具</th><th>用途</th><th>网址</th></tr></thead>
+<tbody>
+<tr><td><strong>IntelliJ IDEA</strong></td><td>Java IDE（社区版免费）</td><td><a href="https://www.jetbrains.com/idea/download/">jetbrains.com/idea</a></td></tr>
+<tr><td><strong>Eclipse Temurin JDK</strong></td><td>Java 运行/开发环境</td><td><a href="https://adoptium.net/">adoptium.net</a></td></tr>
+<tr><td><strong>MCP Mapping Viewer</strong></td><td>查看 Minecraft 类名/方法名映射</td><td><a href="https://linkie.shedaniel.dev/mappings">linkie.shedaniel.dev</a></td></tr>
+<tr><td><strong>Modrinth</strong></td><td>Mod 分发平台</td><td><a href="https://modrinth.com/">modrinth.com</a></td></tr>
+<tr><td><strong>CurseForge</strong></td><td>Mod 分发平台</td><td><a href="https://www.curseforge.com/minecraft">curseforge.com/minecraft</a></td></tr>
+</tbody>
+</table>
+
+<!-- ════════════════════════════════════════════ -->
+<h2 id="社区与求助">💬 社区与求助</h2>
+
+<table class="res-table">
+<thead><tr><th>社区</th><th>语言</th><th>链接</th></tr></thead>
+<tbody>
+<tr><td><strong>NeoForge 官方 Discord</strong></td><td><span class="en-tag">EN</span></td><td><a href="https://discord.neoforged.net/">discord.neoforged.net</a></td></tr>
+<tr><td><strong>Fabric 官方 Discord</strong></td><td><span class="en-tag">EN</span></td><td><a href="https://discord.gg/v6v4pMv">discord.gg/v6v4pMv</a></td></tr>
+<tr><td><strong>PaperMC Discord</strong></td><td><span class="en-tag">EN</span></td><td><a href="https://discord.gg/papermc">discord.gg/papermc</a></td></tr>
+<tr><td>Minecraft Mod 开发吧（百度贴吧）</td><td><span class="zh-tag">ZH</span></td><td><a href="https://tieba.baidu.com/">tieba.baidu.com</a></td></tr>
+<tr><td>Bilibili Minecraft 开发区</td><td><span class="zh-tag">ZH</span></td><td>搜 "Minecraft Mod 开发"</td></tr>
+<tr><td><strong>SpigotMC 论坛</strong></td><td><span class="en-tag">EN</span></td><td><a href="https://www.spigotmc.org/forums/">spigotmc.org</a></td></tr>
+<tr><td><strong>MCBBS</strong>（我的世界中文论坛）</td><td><span class="zh-tag">ZH</span></td><td><a href="https://www.mcbbs.net/">mcbbs.net</a></td></tr>
+</tbody>
+</table>
+
+</main>
+</body>
+</html>
