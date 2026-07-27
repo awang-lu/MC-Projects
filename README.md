@@ -7,9 +7,11 @@
 - Mod Loader: NeoForge
 - Minecraft: 1.21.11
 - NeoForge docs track: 26.1
-- Java: JDK 25
+- Development JDK: 25
+- Java bytecode target: 21
 - 第一个 Mod: `RPGCore`
 - **Phase 1: 已完成** (2026-07-13) — 击杀敌对生物获得 RPG 经验，经验达标后升级，数据持久化保存
+- **Phase 2: 已规划** (2026-07-28) — 剑士/魔法师职业选择、属性计算和 `/rpg stats`
 
 ## 先读哪些文档
 
@@ -18,9 +20,11 @@
 1. `docs/project-brief.md`
 2. `docs/decisions/0001-use-neoforge-1.21.11.md`
 3. `docs/design/rpgcore-phase-1-leveling.md`
-4. `docs/handoff/coding-model-handoff-template.md`
-5. `docs/project-journal.md`
-6. `docs/plans/phase-1-implementation-plan.md` (implementation reference)
+4. `docs/design/rpgcore-phase-2-classes-attributes.md`
+5. `docs/handoff/coding-model-handoff-template.md`
+6. `docs/project-journal.md`
+7. `docs/plans/phase-1-implementation-plan.md` (implementation reference)
+8. `docs/plans/phase-2-classes-attributes-implementation-plan.md` (current implementation plan)
 
 ## 目录约定
 

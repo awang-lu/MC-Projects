@@ -62,3 +62,25 @@ Notes:
 下一步：
 
 - 用户决定 Phase 2 方向（职业、技能、自定义物品、Boss、自定义 UI 等）。
+
+## 2026-07-28
+
+Planned RPGCore phase 2.
+
+Confirmed direction:
+
+- Phase 2 should add a class and attribute foundation, not full skills or weapons yet.
+- First playable classes are Swordsman and Mage.
+- Swordsman focuses on Strength and Vitality.
+- Mage focuses on Intelligence and lower Vitality.
+- Weapons are important for the long-term design, but sword/staff/orb implementation is deferred to Phase 3.
+
+Created:
+
+- `docs/design/rpgcore-phase-2-classes-attributes.md`
+- `docs/plans/phase-2-classes-attributes-implementation-plan.md`
+
+下一步：
+
+- Give the Phase 2 implementation plan to a coding agent.
+- Review the coding agent task-by-task before moving to Phase 3 combat and weapons.
