@@ -9,6 +9,5 @@ Detailed implementation plans go in this directory.
 
 ## Plan Status
 
-- Phase 1 design is approved and implemented.
-- Phase 2 design is written.
-- Phase 2 implementation plan is written and ready for execution.
+- Phase 1 is implemented.
+- Phase 2 is implemented.

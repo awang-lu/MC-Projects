@@ -80,7 +80,25 @@ Created:
 - `docs/design/rpgcore-phase-2-classes-attributes.md`
 - `docs/plans/phase-2-classes-attributes-implementation-plan.md`
 
-下一步：
+Implemented RPGCore phase 2.
 
-- Give the Phase 2 implementation plan to a coding agent.
-- Review the coding agent task-by-task before moving to Phase 3 combat and weapons.
+Completed:
+
+- Added `RpgClass` with `none`, `swordsman`, and `mage`.
+- Extended player RPG data with persistent selected class.
+- Added class-based attribute calculations.
+- Added `/rpg class`.
+- Added `/rpg class choose swordsman`.
+- Added `/rpg class choose mage`.
+- Added `/rpg stats`.
+- Verified class selection persists after leaving and rejoining.
+- Verified selected class survives death.
+
+Notes:
+
+- Phase 2 intentionally does not change real combat damage.
+- Phase 2 intentionally does not add weapons, skills, mana, custom UI, config files, or class reset.
+
+下一步:
+
+- Phase 3 should add combat formulas and class weapons.
