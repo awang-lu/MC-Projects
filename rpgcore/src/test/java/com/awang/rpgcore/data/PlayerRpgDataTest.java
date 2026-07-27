@@ -1,5 +1,6 @@
 package com.awang.rpgcore.data;
 
+import com.awang.rpgcore.profession.RpgClass;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -38,18 +39,56 @@ class PlayerRpgDataTest {
 
     @Test
     void copyReturnsIndependentDataWithSameValues() {
-        PlayerRpgData original = new PlayerRpgData(4, 50, 650);
+        PlayerRpgData original = new PlayerRpgData(4, 50, 650, RpgClass.SWORDSMAN);
         PlayerRpgData copy = original.copy();
 
         copy.setLevel(8);
         copy.setXp(20);
         copy.setTotalXp(1200);
+        copy.setRpgClass(RpgClass.MAGE);
 
         assertEquals(4, original.level());
         assertEquals(50, original.xp());
         assertEquals(650, original.totalXp());
+        assertEquals(RpgClass.SWORDSMAN, original.rpgClass());
         assertEquals(8, copy.level());
         assertEquals(20, copy.xp());
         assertEquals(1200, copy.totalXp());
+        assertEquals(RpgClass.MAGE, copy.rpgClass());
+    }
+
+    @Test
+    void newDataStartsWithoutSelectedClass() {
+        PlayerRpgData data = new PlayerRpgData();
+
+        assertEquals(RpgClass.NONE, data.rpgClass());
+    }
+
+    @Test
+    void constructorStoresSelectedClass() {
+        PlayerRpgData data = new PlayerRpgData(3, 50, 350, RpgClass.MAGE);
+
+        assertEquals(3, data.level());
+        assertEquals(50, data.xp());
+        assertEquals(350, data.totalXp());
+        assertEquals(RpgClass.MAGE, data.rpgClass());
+    }
+
+    @Test
+    void nullClassFallsBackToNone() {
+        PlayerRpgData data = new PlayerRpgData(2, 10, 110, null);
+
+        assertEquals(RpgClass.NONE, data.rpgClass());
+    }
+
+    @Test
+    void setterStoresSelectedClassAndRejectsNull() {
+        PlayerRpgData data = new PlayerRpgData();
+
+        data.setRpgClass(RpgClass.SWORDSMAN);
+        assertEquals(RpgClass.SWORDSMAN, data.rpgClass());
+
+        data.setRpgClass(null);
+        assertEquals(RpgClass.NONE, data.rpgClass());
     }
 }
