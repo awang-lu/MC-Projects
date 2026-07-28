@@ -2,6 +2,7 @@ package com.awang.rpgcore.command;
 
 import com.awang.rpgcore.attributes.AttributeService;
 import com.awang.rpgcore.attributes.RpgAttributes;
+import com.awang.rpgcore.attributes.RpgPlayerAttributeApplier;
 import com.awang.rpgcore.data.ModAttachments;
 import com.awang.rpgcore.data.PlayerRpgData;
 import com.awang.rpgcore.leveling.LevelingResult;
@@ -112,6 +113,7 @@ public final class RpgCommands {
         }
 
         data.setRpgClass(rpgClass);
+        RpgPlayerAttributeApplier.applyMaxHealth(player);
         source.sendSuccess(() -> Component.literal("Selected class: " + rpgClass.displayName()), true);
         return 1;
     }
@@ -128,6 +130,10 @@ public final class RpgCommands {
         ServerPlayer player = source.getPlayerOrException();
         PlayerRpgData data = player.getData(ModAttachments.PLAYER_RPG_DATA);
         LevelingResult result = LevelingService.addXp(data, amount);
+
+        if (result.leveledUp()) {
+            RpgPlayerAttributeApplier.applyMaxHealth(player);
+        }
 
         source.sendSuccess(() -> Component.literal(LevelingService.feedbackText(result)), true);
 

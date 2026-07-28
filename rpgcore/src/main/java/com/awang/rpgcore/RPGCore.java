@@ -1,5 +1,6 @@
 package com.awang.rpgcore;
 
+import com.awang.rpgcore.attributes.RpgPlayerAttributeApplier;
 import com.awang.rpgcore.command.RpgCommands;
 import com.awang.rpgcore.data.ModAttachments;
 import com.awang.rpgcore.event.KillRewardEvents;
@@ -22,5 +23,7 @@ public class RPGCore {
         ModItems.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(RpgCommands::register);
         NeoForge.EVENT_BUS.addListener(KillRewardEvents::onLivingDeath);
+        NeoForge.EVENT_BUS.addListener(RpgPlayerAttributeApplier::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener(RpgPlayerAttributeApplier::onPlayerRespawn);
     }
 }

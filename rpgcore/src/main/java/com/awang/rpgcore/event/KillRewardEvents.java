@@ -1,5 +1,6 @@
 package com.awang.rpgcore.event;
 
+import com.awang.rpgcore.attributes.RpgPlayerAttributeApplier;
 import com.awang.rpgcore.data.ModAttachments;
 import com.awang.rpgcore.data.PlayerRpgData;
 import com.awang.rpgcore.leveling.LevelingResult;
@@ -33,6 +34,9 @@ public final class KillRewardEvents {
 
         PlayerRpgData data = player.getData(ModAttachments.PLAYER_RPG_DATA);
         LevelingResult result = LevelingService.addXp(data, HOSTILE_MOB_XP_REWARD);
+        if (result.leveledUp()) {
+            RpgPlayerAttributeApplier.applyMaxHealth(player);
+        }
         player.sendSystemMessage(Component.literal(LevelingService.feedbackText(result)));
     }
 }
