@@ -102,3 +102,66 @@ Notes:
 下一步:
 
 - Phase 3 should add combat formulas and class weapons.
+
+## 2026-07-28 Phase 3 Planning
+
+Reviewed Phase 2 implementation and documentation.
+
+Findings:
+
+- Phase 2 code matched the approved design and passed automated verification.
+- `./gradlew test --rerun-tasks` passed with 23 tests.
+- `./gradlew clean build` passed and produced `rpgcore-1.0.0.jar`.
+- Handoff and walkthrough documents still referenced Phase 1 assumptions and needed synchronization.
+
+Documentation updated:
+
+- Rewrote `docs/handoff/coding-model-handoff-template.md` for the current Phase 2 project state.
+- Replaced the old MDK-style `rpgcore/README.md` with an RPGCore-specific README.
+- Updated `docs/code-walkthrough.md` and `docs/code-walkthrough.html` to describe Phase 1 and Phase 2.
+
+Phase 3 direction:
+
+- Add starter class weapons: Apprentice Sword and Apprentice Staff.
+- Apply calculated `maxHealth` to the real player max health attribute.
+- Apply `physicalAttack` or `magicAttack` as a real damage bonus when the player uses the correct class weapon.
+- Add `/rpg weapon` and `/rpg weapon give`.
+
+Created:
+
+- `docs/design/rpgcore-phase-3-combat-weapons.md`
+- `docs/plans/phase-3-combat-weapons-implementation-plan.md`
+
+Phase 3 non-goals:
+
+- No spells, mana, projectiles, recipes, loot tables, custom mobs, Bosses, dungeons, custom UI, networking packets, config files, or production server packaging.
+
+下一步:
+
+- Give `docs/plans/phase-3-combat-weapons-implementation-plan.md` to a coding model and ask it to implement task-by-task.
+
+## 2026-07-28
+
+Implemented RPGCore phase 3.
+
+Completed:
+
+- Added starter class weapons: Apprentice Sword and Apprentice Staff.
+- Registered items with translations and model files.
+- Mapped registered items to RPG weapon types via `RpgWeaponService`.
+- Applied calculated `maxHealth` to real player max health via transient attribute modifier.
+- Re-applied max health on login, respawn, class selection, and level-up.
+- Applied `physicalAttack` or `magicAttack` as a real damage bonus when using the correct class weapon.
+- Added `/rpg weapon` and `/rpg weapon give`.
+- Updated `/rpg stats` to show held weapon and correct-weapon status.
+- Verified no RPG damage bonus for wrong class weapon or player targets.
+- Verified data persistence after leaving/rejoining and surviving death.
+- 40 tests passing: 7 RpgWeaponRules + 7 CombatService + 3 RpgHealthService + 23 existing Phase 2 tests.
+
+Notes:
+
+- Phase 3 intentionally does not add spells, mana, projectiles, custom damage types, recipes, loot tables, weapon restrictions, armor, custom mobs, bosses, custom UI, config files, or production server packaging.
+
+下一步:
+
+- Phase 4 can choose: Mage active spell and mana, weapon restrictions and recipes, enemy scaling, or lightweight HUD overlay.
