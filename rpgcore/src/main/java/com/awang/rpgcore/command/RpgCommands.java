@@ -8,6 +8,9 @@ import com.awang.rpgcore.data.PlayerRpgData;
 import com.awang.rpgcore.leveling.LevelingResult;
 import com.awang.rpgcore.leveling.LevelingService;
 import com.awang.rpgcore.profession.RpgClass;
+import com.awang.rpgcore.weapon.RpgWeaponRules;
+import com.awang.rpgcore.weapon.RpgWeaponService;
+import com.awang.rpgcore.weapon.RpgWeaponType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
@@ -16,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 public final class RpgCommands {
@@ -35,6 +39,10 @@ public final class RpgCommands {
                                         .executes(context -> chooseClass(context.getSource(), RpgClass.SWORDSMAN)))
                                 .then(Commands.literal("mage")
                                         .executes(context -> chooseClass(context.getSource(), RpgClass.MAGE)))))
+                .then(Commands.literal("weapon")
+                        .executes(context -> showWeapon(context.getSource()))
+                        .then(Commands.literal("give")
+                                .executes(context -> giveClassWeapon(context.getSource()))))
                 .then(Commands.literal("addxp")
                         .requires(source -> source.permissions()
                                 .hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
@@ -64,6 +72,8 @@ public final class RpgCommands {
         PlayerRpgData data = player.getData(ModAttachments.PLAYER_RPG_DATA);
         RpgAttributes attributes = AttributeService.calculate(data.rpgClass(), data.level());
         int requiredXp = LevelingService.requiredXpForLevel(data.level());
+        RpgWeaponType heldWeaponType = RpgWeaponService.weaponTypeFor(player.getMainHandItem());
+        boolean correctWeapon = RpgWeaponRules.isCorrectWeapon(data.rpgClass(), heldWeaponType);
 
         source.sendSuccess(() -> Component.literal(
                 "Class: " + data.rpgClass().displayName()
@@ -75,6 +85,8 @@ public final class RpgCommands {
                         + " | Max Health: " + formatStat(attributes.maxHealth())
                         + " | Physical Attack: " + formatStat(attributes.physicalAttack())
                         + " | Magic Attack: " + formatStat(attributes.magicAttack())
+                        + " | Held Weapon: " + heldWeaponType.displayName()
+                        + " | Correct Weapon: " + (correctWeapon ? "yes" : "no")
         ), false);
 
         return data.level();
@@ -115,6 +127,42 @@ public final class RpgCommands {
         data.setRpgClass(rpgClass);
         RpgPlayerAttributeApplier.applyMaxHealth(player);
         source.sendSuccess(() -> Component.literal("Selected class: " + rpgClass.displayName()), true);
+        return 1;
+    }
+
+    private static int showWeapon(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        PlayerRpgData data = player.getData(ModAttachments.PLAYER_RPG_DATA);
+        String weaponName = RpgWeaponService.starterWeaponNameFor(data.rpgClass());
+
+        if (data.rpgClass() == RpgClass.NONE) {
+            source.sendFailure(Component.literal("Choose a class before requesting a class weapon."));
+            return 0;
+        }
+
+        source.sendSuccess(() -> Component.literal(
+                "Class Weapon: " + weaponName + " | Get one with /rpg weapon give"
+        ), false);
+        return 1;
+    }
+
+    private static int giveClassWeapon(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        PlayerRpgData data = player.getData(ModAttachments.PLAYER_RPG_DATA);
+        ItemStack weapon = RpgWeaponService.starterWeaponFor(data.rpgClass());
+
+        if (weapon.isEmpty()) {
+            source.sendFailure(Component.literal("Choose a class before requesting a class weapon."));
+            return 0;
+        }
+
+        if (!player.addItem(weapon)) {
+            player.drop(weapon, false);
+        }
+
+        source.sendSuccess(() -> Component.literal(
+                "Received class weapon: " + RpgWeaponService.starterWeaponNameFor(data.rpgClass())
+        ), false);
         return 1;
     }
 
