@@ -1,3 +1,5 @@
 {
-  "rpgcore.mod.name": "RPGCore"
+  "rpgcore.mod.name": "RPGCore",
+  "item.rpgcore.apprentice_sword": "Apprentice Sword",
+  "item.rpgcore.apprentice_staff": "Apprentice Staff"
 }

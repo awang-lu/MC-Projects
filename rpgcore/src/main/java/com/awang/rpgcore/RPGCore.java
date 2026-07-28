@@ -3,6 +3,7 @@ package com.awang.rpgcore;
 import com.awang.rpgcore.command.RpgCommands;
 import com.awang.rpgcore.data.ModAttachments;
 import com.awang.rpgcore.event.KillRewardEvents;
+import com.awang.rpgcore.item.ModItems;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -18,6 +19,7 @@ public class RPGCore {
     public RPGCore(IEventBus modEventBus, ModContainer modContainer) {
         LOGGER.info("Loading RPGCore");
         ModAttachments.register(modEventBus);
+        ModItems.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(RpgCommands::register);
         NeoForge.EVENT_BUS.addListener(KillRewardEvents::onLivingDeath);
     }
