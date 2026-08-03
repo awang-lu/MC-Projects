@@ -9,6 +9,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RpgWeaponRulesTest {
     @Test
+    void weaponTypeDisplayNamesAreChinese() {
+        assertEquals("无", RpgWeaponType.NONE.displayName());
+        assertEquals("剑", RpgWeaponType.SWORD.displayName());
+        assertEquals("法杖", RpgWeaponType.STAFF.displayName());
+    }
+
+    @Test
     void swordsmanRequiresSword() {
         assertEquals(RpgWeaponType.SWORD, RpgWeaponRules.requiredWeaponFor(RpgClass.SWORDSMAN));
     }

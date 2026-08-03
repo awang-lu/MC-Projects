@@ -38,9 +38,9 @@ public final class LevelingService {
 
     public static String feedbackText(LevelingResult result) {
         if (result.leveledUp()) {
-            return "RPG Level Up! " + result.oldLevel() + " -> " + result.newLevel();
+            return "RPG 等级提升！" + result.oldLevel() + " -> " + result.newLevel();
         }
 
-        return "+" + result.xpAdded() + " RPG XP";
+        return "+" + result.xpAdded() + " RPG 经验";
     }
 }

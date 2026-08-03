@@ -24,7 +24,8 @@
 - Phase 1 已完成：RPG XP、等级、持久化和基础命令。
 - Phase 2 已完成：剑士/魔法师职业、属性计算和 `/rpg stats`。
 - Phase 3 已完成：职业武器、真实最大生命值和职业伤害加成。
-- 后续再考虑技能、装备词条、任务、Boss、副本、整合包和服务端部署。
+- Phase 4 设计和实施计划已完成评审，当前等待 coding agent 实现法师第一主动技能 `arcane_bolt` 和魔法师专属法力系统。
+- 后续再考虑更多技能、剑士主动技能、装备词条、任务、Boss、副本、整合包和服务端部署。
 
 ## 文档目标
 
@@ -39,3 +40,9 @@
 - 常见错误有哪些。
 
 如果之后让其他模型写代码，应要求它先读 `README.md` 和 `docs/handoff/coding-model-handoff-template.md`。
+
+## 文案约定
+
+玩家可见文本默认使用中文，包括命令反馈、错误提示、聊天栏提示、HUD 文案和物品显示名。命令、命令参数、注册 ID、存档 ID、Java 名称和设计术语可以继续保持英文。
+
+详细规则见 `docs/decisions/0002-use-chinese-player-facing-text.md`。

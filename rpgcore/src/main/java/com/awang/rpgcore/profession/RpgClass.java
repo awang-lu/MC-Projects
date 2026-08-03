@@ -3,9 +3,9 @@ package com.awang.rpgcore.profession;
 import java.util.Arrays;
 
 public enum RpgClass {
-    NONE("none", "None", false),
-    SWORDSMAN("swordsman", "Swordsman", true),
-    MAGE("mage", "Mage", true);
+    NONE("none", "未选择", false),
+    SWORDSMAN("swordsman", "剑士", true),
+    MAGE("mage", "魔法师", true);
 
     private final String id;
     private final String displayName;

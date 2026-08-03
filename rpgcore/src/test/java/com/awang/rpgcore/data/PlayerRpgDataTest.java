@@ -91,4 +91,45 @@ class PlayerRpgDataTest {
         data.setRpgClass(null);
         assertEquals(RpgClass.NONE, data.rpgClass());
     }
+
+    @Test
+    void newDataStartsWithZeroManaAndUninitialized() {
+        PlayerRpgData data = new PlayerRpgData();
+
+        assertEquals(0, data.currentMana());
+        assertEquals(false, data.manaInitialized());
+    }
+
+    @Test
+    void sixArgConstructorStoresAllFields() {
+        PlayerRpgData data = new PlayerRpgData(3, 50, 350, RpgClass.MAGE, 30, true);
+
+        assertEquals(3, data.level());
+        assertEquals(50, data.xp());
+        assertEquals(350, data.totalXp());
+        assertEquals(RpgClass.MAGE, data.rpgClass());
+        assertEquals(30, data.currentMana());
+        assertEquals(true, data.manaInitialized());
+    }
+
+    @Test
+    void copyPreservesManaFieldsIndependently() {
+        PlayerRpgData original = new PlayerRpgData(2, 100, 200, RpgClass.MAGE, 25, true);
+        PlayerRpgData copy = original.copy();
+
+        copy.setCurrentMana(10);
+        copy.setManaInitialized(false);
+
+        assertEquals(25, original.currentMana());
+        assertEquals(true, original.manaInitialized());
+        assertEquals(10, copy.currentMana());
+        assertEquals(false, copy.manaInitialized());
+    }
+
+    @Test
+    void setCurrentManaClampsNegativeToZero() {
+        PlayerRpgData data = new PlayerRpgData();
+        data.setCurrentMana(-5);
+        assertEquals(0, data.currentMana());
+    }
 }

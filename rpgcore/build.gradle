@@ -122,6 +122,11 @@ dependencies {
     testImplementation "org.junit.jupiter:junit-jupiter"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 
+    // com.mojang.serialization (Codec/MapCodec/RecordCodecBuilder/JsonOps) lives in
+    // datafixerupper. It is available for unit tests so the PlayerRpgData codec can be
+    // tested on the pure-JUnit classpath without pulling in the full game stack.
+    testImplementation "com.mojang:datafixerupper:9.0.19"
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"

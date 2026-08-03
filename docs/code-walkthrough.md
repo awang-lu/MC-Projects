@@ -1,7 +1,7 @@
 # RPGCore 代码详解
 
 > 面向 Java 和 Minecraft Mod 开发新人的代码导览。
-> 当前文档覆盖 Phase 1、Phase 2 和 Phase 3：等级、经验、职业、属性、武器、战斗和命令。
+> 当前文档覆盖已实现的 Phase 1、Phase 2、Phase 3 和 Phase 4：等级、经验、职业、属性、武器、战斗、法力、主动技能和命令。Phase 4 代码已完成，手动验证待处理。
 
 ## 1. 项目结构总览
 
@@ -43,6 +43,7 @@ rpgcore/
       apprentice_staff.json
     lang/
       en_us.json
+      zh_cn.json
     models/item/
       apprentice_sword.json
       apprentice_staff.json
@@ -81,7 +82,7 @@ rpgcore/
 | `CombatService.java` | 计算 RPG 伤害加成 | 否 |
 | `RpgCommands.java` | 注册 `/rpg` 命令树 | 是 |
 | `CombatEvents.java` | 监听伤害事件并应用 RPG 伤害加成 | 是 |
-| `KillRewardEvents.java` | 监听击杀敌对生物并发放 RPG XP | 是 |
+| `KillRewardEvents.java` | 监听击杀敌对生物并发放 RPG 经验 | 是 |
 | `ModItems.java` | 注册 `apprentice_sword` 和 `apprentice_staff` 物品 | 是 |
 | `RpgWeaponType.java` | 武器类型枚举 `NONE`/`SWORD`/`STAFF` | 否 |
 | `RpgWeaponRules.java` | 根据职业判断正确武器类型 | 否 |
@@ -167,9 +168,9 @@ requiredXp = 100 * currentLevel
 例子：
 
 ```text
-level 1 -> 需要 100 XP
-level 2 -> 需要 200 XP
-level 5 -> 需要 500 XP
+level 1 -> 需要 100 经验
+level 2 -> 需要 200 经验
+level 5 -> 需要 500 经验
 ```
 
 `addXp` 支持一次升多级，并保留溢出的当前经验。
@@ -263,12 +264,12 @@ Phase 2 只展示这些属性，还没有把它们应用到真实战斗或真实
 
 | 命令 | 行为 |
 |---|---|
-| `/rpg level` | 显示等级、当前 XP、累计 XP |
-| `/rpg stats` | 显示职业、等级、XP 和属性 |
+| `/rpg level` | 显示等级、当前经验、累计经验 |
+| `/rpg stats` | 显示职业、等级、经验、属性和职业武器匹配状态 |
 | `/rpg class` | 显示当前职业，如果没有职业则提示可选项 |
 | `/rpg class choose swordsman` | 选择剑士 |
 | `/rpg class choose mage` | 选择魔法师 |
-| `/rpg addxp <amount>` | 给自己添加 RPG XP，只有 game master 权限可用 |
+| `/rpg addxp <amount>` | 给自己添加 RPG 经验，只有 game master 权限可用 |
 | `/rpg weapon` | 显示当前职业对应的起始武器 |
 | `/rpg weapon give` | 给予当前职业的起始武器 |
 
@@ -292,7 +293,7 @@ source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLeve
 死者实现 net.minecraft.world.entity.monster.Enemy
 ```
 
-通过后给玩家 10 RPG XP，并显示升级或加 XP 反馈。
+通过后给玩家 10 RPG 经验，并显示升级或加经验反馈。
 
 ## 11. 测试
 
@@ -304,11 +305,11 @@ source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLeve
 | `LevelingServiceTest` | 5 | XP 阈值、升级、溢出 XP、非法 XP |
 | `RpgClassTest` | 4 | 稳定 ID、显示名、解析、可玩状态 |
 | `AttributeServiceTest` | 6 | 职业属性、等级成长、等级钳位 |
-| `RpgWeaponRulesTest` | 7 | 职业所需武器、正确/错误武器判断、null 处理 |
+| `RpgWeaponRulesTest` | 8 | 武器显示名、职业所需武器、正确/错误武器判断、null 处理 |
 | `CombatServiceTest` | 7 | 伤害加成、错误武器、玩家目标、applyDamageBonus |
 | `RpgHealthServiceTest` | 3 | 基础生命、高于基础、低于基础 |
 
-总计 40 个测试。
+总计 41 个测试。
 
 常用验证命令：
 
@@ -338,7 +339,7 @@ LivingDeathEvent
 /rpg stats
 -> 读取 PlayerRpgData
 -> AttributeService.calculate(data.rpgClass(), data.level())
--> 显示职业、等级、XP、STR、INT、VIT、Max Health、Physical Attack、Magic Attack
+-> 显示职业、等级、经验、力量、智力、体力、最大生命值、物理攻击、魔法攻击、手持武器和职业武器匹配状态
 ```
 
 玩家选择职业时：
@@ -386,15 +387,40 @@ LivingDamageEvent.Pre
 
 `RpgWeaponService` 连接物品和武器类型，`RpgWeaponRules` 判断正确武器。
 
-`/rpg weapon` 显示职业武器名称，`/rpg weapon give` 给予对应武器。`/rpg stats` 新增 `Held Weapon` 和 `Correct Weapon` 字段。
+`/rpg weapon` 显示职业武器名称，`/rpg weapon give` 给予对应武器。`/rpg stats` 新增“手持武器”和“职业武器匹配”字段。
 
-## 16. Phase 4 方向
+## 16. 文案约定
 
-Phase 4 可以选择的路线：
+玩家可见文本默认使用中文，例如命令反馈、聊天栏提示、错误信息和物品显示名。命令、命令参数、注册 ID、存档 ID、Java 名称和设计术语可以继续保持英文。
 
-- 法师主动技能和法力系统
-- 武器限制和合成配方
-- 敌人强度缩放和 RPG 怪物
-- 轻量级 HUD 覆盖层
+## 17. Phase 4 新增：法力系统
 
-仍然不建议一次性加入完整技能树、Boss、副本或大型 UI。
+`ManaService` 是纯 Java 计算服务：`maxMana = 20 + intelligence * 5`（仅限魔法师）。
+
+`ManaEvents` 处理法力生命周期：
+- 登录时：未初始化则补满并标记，已初始化则钳位
+- 重生时：补满
+- 每 20 tick：魔法师回复 1 点法力
+
+`/rpg stats` 新增”法力: current/max”字段，`/rpg mana` 显示当前法力。
+
+## 18. Phase 4 新增：奥术飞弹
+
+`SkillCastResult` 定义六种施法结果，`SkillRules` 实现固定优先级检查。
+
+`SkillService.castArcaneBolt` 完整流程：
+1. 检查职业（魔法师）、武器（学徒法杖）、冷却和法力
+2. 搜索前方 12 格、15 度锥内最近的可见敌对生物
+3. 消耗 20 法力、添加 40 tick 冷却
+4. 提交 4.0 基础伤害（现有 `CombatEvents` 追加 `magicAttack`）
+5. 播放原版附魔台声音和粒子
+
+`MageStaffItem` 替换普通 `Item` 作为学徒法杖的实现类，接收右键调用。
+
+失败反馈（中文 action bar）：职业错误、武器错误、冷却中、法力不足、无目标。
+
+魔法师 1 级对无护甲目标预期伤害：4.0 + 2.5 = 6.5。
+
+## 19. Phase 5 方向
+
+Phase 5 候选方向：剑士主动技能、第二个法师技能、轻量级 HUD、武器限制与配方、或敌人强度缩放。
