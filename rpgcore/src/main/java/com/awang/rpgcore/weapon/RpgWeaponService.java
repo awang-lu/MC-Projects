@@ -34,9 +34,9 @@ public final class RpgWeaponService {
 
     public static String starterWeaponNameFor(RpgClass rpgClass) {
         return switch (rpgClass == null ? RpgClass.NONE : rpgClass) {
-            case SWORDSMAN -> "Apprentice Sword";
-            case MAGE -> "Apprentice Staff";
-            case NONE -> "None";
+            case SWORDSMAN -> "学徒之剑";
+            case MAGE -> "学徒法杖";
+            case NONE -> "无";
         };
     }
 }

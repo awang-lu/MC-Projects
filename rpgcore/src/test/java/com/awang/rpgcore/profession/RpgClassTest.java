@@ -16,9 +16,9 @@ class RpgClassTest {
 
     @Test
     void displayNamesArePlayerReadable() {
-        assertEquals("None", RpgClass.NONE.displayName());
-        assertEquals("Swordsman", RpgClass.SWORDSMAN.displayName());
-        assertEquals("Mage", RpgClass.MAGE.displayName());
+        assertEquals("未选择", RpgClass.NONE.displayName());
+        assertEquals("剑士", RpgClass.SWORDSMAN.displayName());
+        assertEquals("魔法师", RpgClass.MAGE.displayName());
     }
 
     @Test

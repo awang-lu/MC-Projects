@@ -5,6 +5,7 @@ import com.awang.rpgcore.data.ModAttachments;
 import com.awang.rpgcore.data.PlayerRpgData;
 import com.awang.rpgcore.leveling.LevelingResult;
 import com.awang.rpgcore.leveling.LevelingService;
+import com.awang.rpgcore.mana.ManaService;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.monster.Enemy;
@@ -35,6 +36,7 @@ public final class KillRewardEvents {
         PlayerRpgData data = player.getData(ModAttachments.PLAYER_RPG_DATA);
         LevelingResult result = LevelingService.addXp(data, HOSTILE_MOB_XP_REWARD);
         if (result.leveledUp()) {
+            ManaService.refill(data, data.rpgClass(), data.level());
             RpgPlayerAttributeApplier.applyMaxHealth(player);
         }
         player.sendSystemMessage(Component.literal(LevelingService.feedbackText(result)));

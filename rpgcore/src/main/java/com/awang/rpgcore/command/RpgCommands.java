@@ -7,6 +7,7 @@ import com.awang.rpgcore.data.ModAttachments;
 import com.awang.rpgcore.data.PlayerRpgData;
 import com.awang.rpgcore.leveling.LevelingResult;
 import com.awang.rpgcore.leveling.LevelingService;
+import com.awang.rpgcore.mana.ManaService;
 import com.awang.rpgcore.profession.RpgClass;
 import com.awang.rpgcore.weapon.RpgWeaponRules;
 import com.awang.rpgcore.weapon.RpgWeaponService;
@@ -39,6 +40,8 @@ public final class RpgCommands {
                                         .executes(context -> chooseClass(context.getSource(), RpgClass.SWORDSMAN)))
                                 .then(Commands.literal("mage")
                                         .executes(context -> chooseClass(context.getSource(), RpgClass.MAGE)))))
+                .then(Commands.literal("mana")
+                        .executes(context -> showMana(context.getSource())))
                 .then(Commands.literal("weapon")
                         .executes(context -> showWeapon(context.getSource()))
                         .then(Commands.literal("give")
@@ -59,9 +62,9 @@ public final class RpgCommands {
         int requiredXp = LevelingService.requiredXpForLevel(data.level());
 
         source.sendSuccess(() -> Component.literal(
-                "Level: " + data.level()
-                        + " | XP: " + data.xp() + "/" + requiredXp
-                        + " | Total XP: " + data.totalXp()
+                "等级: " + data.level()
+                        + " | 经验: " + data.xp() + "/" + requiredXp
+                        + " | 总经验: " + data.totalXp()
         ), false);
 
         return data.level();
@@ -74,19 +77,21 @@ public final class RpgCommands {
         int requiredXp = LevelingService.requiredXpForLevel(data.level());
         RpgWeaponType heldWeaponType = RpgWeaponService.weaponTypeFor(player.getMainHandItem());
         boolean correctWeapon = RpgWeaponRules.isCorrectWeapon(data.rpgClass(), heldWeaponType);
+        int maxMana = ManaService.maxMana(data.rpgClass(), data.level());
 
         source.sendSuccess(() -> Component.literal(
-                "Class: " + data.rpgClass().displayName()
-                        + " | Level: " + data.level()
-                        + " | XP: " + data.xp() + "/" + requiredXp
-                        + " | STR: " + attributes.strength()
-                        + " | INT: " + attributes.intelligence()
-                        + " | VIT: " + attributes.vitality()
-                        + " | Max Health: " + formatStat(attributes.maxHealth())
-                        + " | Physical Attack: " + formatStat(attributes.physicalAttack())
-                        + " | Magic Attack: " + formatStat(attributes.magicAttack())
-                        + " | Held Weapon: " + heldWeaponType.displayName()
-                        + " | Correct Weapon: " + (correctWeapon ? "yes" : "no")
+                "职业: " + data.rpgClass().displayName()
+                        + " | 等级: " + data.level()
+                        + " | 经验: " + data.xp() + "/" + requiredXp
+                        + " | 力量(STR): " + attributes.strength()
+                        + " | 智力(INT): " + attributes.intelligence()
+                        + " | 体力(VIT): " + attributes.vitality()
+                        + " | 最大生命值: " + formatStat(attributes.maxHealth())
+                        + " | 物理攻击: " + formatStat(attributes.physicalAttack())
+                        + " | 魔法攻击: " + formatStat(attributes.magicAttack())
+                        + " | 法力: " + data.currentMana() + "/" + maxMana
+                        + " | 手持武器: " + heldWeaponType.displayName()
+                        + " | 职业武器匹配: " + (correctWeapon ? "是" : "否")
         ), false);
 
         return data.level();
@@ -98,10 +103,10 @@ public final class RpgCommands {
 
         if (data.rpgClass() == RpgClass.NONE) {
             source.sendSuccess(() -> Component.literal(
-                    "Class: None | Choose with /rpg class choose swordsman or /rpg class choose mage"
+                    "职业: 未选择 | 使用 /rpg class choose swordsman 或 /rpg class choose mage 选择职业"
             ), false);
         } else {
-            source.sendSuccess(() -> Component.literal("Class: " + data.rpgClass().displayName()), false);
+            source.sendSuccess(() -> Component.literal("职业: " + data.rpgClass().displayName()), false);
         }
 
         return data.rpgClass().ordinal();
@@ -112,22 +117,35 @@ public final class RpgCommands {
         PlayerRpgData data = player.getData(ModAttachments.PLAYER_RPG_DATA);
 
         if (!rpgClass.isPlayable()) {
-            source.sendFailure(Component.literal("Class is not playable: " + rpgClass.displayName()));
+            source.sendFailure(Component.literal("该职业不可选择: " + rpgClass.displayName()));
             return 0;
         }
 
         if (data.rpgClass() != RpgClass.NONE) {
             source.sendFailure(Component.literal(
-                    "Class already selected: " + data.rpgClass().displayName()
-                            + ". Phase 2 does not support changing classes."
+                    "已经选择职业: " + data.rpgClass().displayName()
+                            + "。当前阶段暂不支持更换职业。"
             ));
             return 0;
         }
 
         data.setRpgClass(rpgClass);
+        ManaService.refill(data, rpgClass, data.level());
         RpgPlayerAttributeApplier.applyMaxHealth(player);
-        source.sendSuccess(() -> Component.literal("Selected class: " + rpgClass.displayName()), true);
+        source.sendSuccess(() -> Component.literal("已选择职业: " + rpgClass.displayName()), true);
         return 1;
+    }
+
+    private static int showMana(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        PlayerRpgData data = player.getData(ModAttachments.PLAYER_RPG_DATA);
+        int maxMana = ManaService.maxMana(data.rpgClass(), data.level());
+
+        source.sendSuccess(() -> Component.literal(
+                "法力: " + data.currentMana() + "/" + maxMana
+        ), false);
+
+        return data.currentMana();
     }
 
     private static int showWeapon(CommandSourceStack source) throws CommandSyntaxException {
@@ -136,12 +154,12 @@ public final class RpgCommands {
         String weaponName = RpgWeaponService.starterWeaponNameFor(data.rpgClass());
 
         if (data.rpgClass() == RpgClass.NONE) {
-            source.sendFailure(Component.literal("Choose a class before requesting a class weapon."));
+            source.sendFailure(Component.literal("请先选择职业，再领取职业武器。"));
             return 0;
         }
 
         source.sendSuccess(() -> Component.literal(
-                "Class Weapon: " + weaponName + " | Get one with /rpg weapon give"
+                "职业武器: " + weaponName + " | 使用 /rpg weapon give 领取"
         ), false);
         return 1;
     }
@@ -152,7 +170,7 @@ public final class RpgCommands {
         ItemStack weapon = RpgWeaponService.starterWeaponFor(data.rpgClass());
 
         if (weapon.isEmpty()) {
-            source.sendFailure(Component.literal("Choose a class before requesting a class weapon."));
+            source.sendFailure(Component.literal("请先选择职业，再领取职业武器。"));
             return 0;
         }
 
@@ -161,7 +179,7 @@ public final class RpgCommands {
         }
 
         source.sendSuccess(() -> Component.literal(
-                "Received class weapon: " + RpgWeaponService.starterWeaponNameFor(data.rpgClass())
+                "获得职业武器: " + RpgWeaponService.starterWeaponNameFor(data.rpgClass())
         ), false);
         return 1;
     }
@@ -180,6 +198,7 @@ public final class RpgCommands {
         LevelingResult result = LevelingService.addXp(data, amount);
 
         if (result.leveledUp()) {
+            ManaService.refill(data, data.rpgClass(), data.level());
             RpgPlayerAttributeApplier.applyMaxHealth(player);
         }
 

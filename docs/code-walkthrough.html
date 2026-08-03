@@ -81,20 +81,28 @@
 <body>
 <main>
   <h1>RPGCore 代码详解</h1>
-  <p class="note">当前覆盖 Phase 1、Phase 2 和 Phase 3：等级、经验、职业、属性、武器、战斗和命令。Markdown 源文件见 <code>docs/code-walkthrough.md</code>。</p>
+  <p class="note">当前覆盖已实现的 Phase 1、Phase 2、Phase 3 和 Phase 4：等级、经验、职业、属性、武器、战斗、法力、主动技能和命令。Phase 4 代码已完成，手动验证待处理。Markdown 源文件见 <code>docs/code-walkthrough.md</code>。</p>
 
   <h2>项目结构</h2>
   <pre><code>rpgcore/src/main/java/com/awang/rpgcore/
   RPGCore.java
-  attributes/AttributeService.java
-  attributes/RpgAttributes.java
-  command/RpgCommands.java
-  data/ModAttachments.java
-  data/PlayerRpgData.java
-  event/KillRewardEvents.java
-  leveling/LevelingResult.java
-  leveling/LevelingService.java
-  profession/RpgClass.java</code></pre>
+	  attributes/AttributeService.java
+	  attributes/RpgAttributes.java
+	  attributes/RpgHealthService.java
+	  attributes/RpgPlayerAttributeApplier.java
+	  combat/CombatService.java
+	  command/RpgCommands.java
+	  data/ModAttachments.java
+	  data/PlayerRpgData.java
+	  event/CombatEvents.java
+	  event/KillRewardEvents.java
+	  item/ModItems.java
+	  leveling/LevelingResult.java
+	  leveling/LevelingService.java
+	  profession/RpgClass.java
+	  weapon/RpgWeaponRules.java
+	  weapon/RpgWeaponService.java
+	  weapon/RpgWeaponType.java</code></pre>
 
   <h2>核心职责</h2>
   <table>
@@ -105,9 +113,11 @@
       <tr><td><code>data</code></td><td>保存玩家等级、经验、累计经验和职业，并通过 Data Attachment 持久化。</td></tr>
       <tr><td><code>leveling</code></td><td>计算加经验、升级和反馈文本。</td></tr>
       <tr><td><code>profession</code></td><td>定义 <code>none</code>、<code>swordsman</code>、<code>mage</code> 三种职业状态。</td></tr>
-      <tr><td><code>attributes</code></td><td>根据职业和等级计算 STR、INT、VIT、Max Health、Physical Attack 和 Magic Attack。</td></tr>
-      <tr><td><code>command</code></td><td>提供 <code>/rpg level</code>、<code>/rpg addxp</code>、<code>/rpg class</code> 和 <code>/rpg stats</code>。</td></tr>
-      <tr><td><code>event</code></td><td>监听击杀敌对生物并发放 RPG XP。</td></tr>
+	      <tr><td><code>attributes</code></td><td>根据职业和等级计算属性，并把最大生命值应用到真实玩家属性。</td></tr>
+	      <tr><td><code>combat</code></td><td>计算正确职业武器带来的 RPG 伤害加成。</td></tr>
+	      <tr><td><code>command</code></td><td>提供 <code>/rpg level</code>、<code>/rpg addxp</code>、<code>/rpg class</code>、<code>/rpg stats</code> 和 <code>/rpg weapon</code>。</td></tr>
+	      <tr><td><code>event</code></td><td>监听击杀和伤害事件，发放 RPG 经验并应用伤害加成。</td></tr>
+	      <tr><td><code>item</code></td><td>注册学徒之剑和学徒法杖。</td></tr>
     </tbody>
   </table>
 
@@ -138,11 +148,13 @@ Derived:
   <pre><code>/rpg
   level
   stats
-  class
-    choose
-      swordsman
-      mage
-  addxp &lt;amount&gt;</code></pre>
+	  class
+	    choose
+	      swordsman
+	      mage
+	  weapon
+	    give
+	  addxp &lt;amount&gt;</code></pre>
 
   <h2>测试</h2>
   <table>
@@ -151,14 +163,24 @@ Derived:
     </thead>
     <tbody>
       <tr><td><code>PlayerRpgDataTest</code></td><td>8</td><td>默认值、钳位、职业、copy</td></tr>
-      <tr><td><code>LevelingServiceTest</code></td><td>5</td><td>XP 阈值、升级、溢出 XP、非法 XP</td></tr>
-      <tr><td><code>RpgClassTest</code></td><td>4</td><td>职业 ID、显示名、解析和可玩状态</td></tr>
-      <tr><td><code>AttributeServiceTest</code></td><td>6</td><td>职业属性、等级成长和等级钳位</td></tr>
+	      <tr><td><code>LevelingServiceTest</code></td><td>5</td><td>经验阈值、升级、溢出经验、非法经验</td></tr>
+	      <tr><td><code>RpgClassTest</code></td><td>4</td><td>职业 ID、显示名、解析和可玩状态</td></tr>
+	      <tr><td><code>AttributeServiceTest</code></td><td>6</td><td>职业属性、等级成长和等级钳位</td></tr>
+	      <tr><td><code>RpgWeaponRulesTest</code></td><td>8</td><td>武器显示名、职业所需武器、正确/错误武器判断</td></tr>
+	      <tr><td><code>CombatServiceTest</code></td><td>7</td><td>伤害加成、错误武器、玩家目标、applyDamageBonus</td></tr>
+	      <tr><td><code>RpgHealthServiceTest</code></td><td>3</td><td>真实最大生命值 modifier 计算</td></tr>
     </tbody>
   </table>
 
-  <h2>Phase 3</h2>
-  <p>下一阶段应该让属性真正影响玩法：真实最大生命值、职业武器和攻击伤害公式。仍不建议在同一阶段加入完整技能、法力、Boss、副本或大型 UI。</p>
+	  <h2>Phase 3</h2>
+	  <p>Phase 3 已经让属性影响真实玩法：最大生命值会应用到玩家属性，学徒之剑和学徒法杖会作为职业武器，正确职业武器会获得 RPG 伤害加成。</p>
+
+	  <h2>文案约定</h2>
+	  <p>玩家可见文本默认使用中文，例如命令反馈、聊天栏提示、错误信息和物品显示名。命令、命令参数、注册 ID、存档 ID、Java 名称和设计术语可以继续保持英文。</p>
+
+	  <h2>Phase 4 计划</h2>
+	  <p>Phase 4 已确定为“法师第一主动技能 + 法力系统”。只有魔法师拥有法力，1 级上限为 45；魔法师手持学徒法杖右键，对前方 12 格、15 度视线锥内且没有墙体遮挡的最近敌对生物施放 <code>arcane_bolt</code>，消耗 20 点法力并进入 40 tick 冷却。技能只提交 4.0 基础伤害，由现有伤害事件追加一次 <code>magicAttack</code>。</p>
+	  <p>详细设计见 <code>docs/design/rpgcore-phase-4-active-skills-mana.md</code>，实施计划见 <code>docs/plans/phase-4-active-skills-mana-implementation-plan.md</code>。交给 coding agent 时直接使用 <code>docs/handoff/phase-4-coding-agent-prompt.md</code>。设计和计划已经评审，但 Phase 4 代码尚未实现。</p>
 </main>
 </body>
 </html>

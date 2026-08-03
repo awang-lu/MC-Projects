@@ -25,7 +25,7 @@ class LevelingServiceTest {
         assertEquals(1, data.level());
         assertEquals(10, data.xp());
         assertEquals(10, data.totalXp());
-        assertEquals("+10 RPG XP", LevelingService.feedbackText(result));
+        assertEquals("+10 RPG 经验", LevelingService.feedbackText(result));
     }
 
     @Test
@@ -40,7 +40,7 @@ class LevelingServiceTest {
         assertEquals(2, data.level());
         assertEquals(150, data.xp());
         assertEquals(250, data.totalXp());
-        assertEquals("RPG Level Up! 1 -> 2", LevelingService.feedbackText(result));
+        assertEquals("RPG 等级提升！1 -> 2", LevelingService.feedbackText(result));
     }
 
     @Test

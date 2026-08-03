@@ -15,7 +15,7 @@ public final class ModItems {
             ITEMS.registerItem("apprentice_sword", props -> new Item(props.stacksTo(1)));
 
     public static final DeferredItem<Item> APPRENTICE_STAFF =
-            ITEMS.registerItem("apprentice_staff", props -> new Item(props.stacksTo(1)));
+            ITEMS.registerItem("apprentice_staff", props -> new MageStaffItem(props.stacksTo(1)));
 
     private ModItems() {
     }

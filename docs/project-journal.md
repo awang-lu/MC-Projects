@@ -164,4 +164,175 @@ Notes:
 
 下一步:
 
-- Phase 4 can choose: Mage active spell and mana, weapon restrictions and recipes, enemy scaling, or lightweight HUD overlay.
+- At that time, Phase 4 candidates were Mage active spell and mana, weapon restrictions and recipes, enemy scaling, or lightweight HUD overlay. The 2026-08-03 planning entry records the selected direction.
+
+## 2026-07-28 Localization Direction
+
+Confirmed player-facing language convention.
+
+Decision:
+
+- Player-facing in-game text should be Chinese by default.
+- Commands, command arguments, registry IDs, save IDs, Java names, and design terms can remain English.
+
+Updated:
+
+- Added `docs/decisions/0002-use-chinese-player-facing-text.md`.
+- Changed `/rpg` command feedback to Chinese.
+- Changed RPG XP and level-up feedback to Chinese.
+- Changed class and weapon display names to Chinese.
+- Added Chinese item translations for starter weapons.
+
+Verification:
+
+- `./gradlew test --rerun-tasks` passed with 41 tests.
+- `./gradlew clean build` passed.
+
+Future work:
+
+- New commands, HUD text, task text, item names, system messages, and error messages should follow the same Chinese player-facing convention.
+
+## 2026-08-03 Phase 4 Planning
+
+Confirmed next direction:
+
+- Phase 4 implements the first Mage active skill and the mana resource system.
+- The first skill is `arcane_bolt`, displayed to players as `奥术飞弹`.
+- The skill is activated by right-clicking the main-hand Apprentice Staff.
+- The skill targets a valid hostile `Enemy` in front of the player within 12 blocks.
+- The skill costs 20 mana and has a 40 tick cooldown.
+- Mana regenerates by 1 point every 20 server ticks.
+- `currentMana` is persistent; `maxMana` remains derived from Intelligence and level.
+- Player-facing text remains Chinese while commands and IDs remain English.
+
+Created:
+
+- `docs/design/rpgcore-phase-4-active-skills-mana.md`
+- `docs/plans/phase-4-active-skills-mana-implementation-plan.md`
+
+Phase 4 non-goals:
+
+- No custom weapon models or textures.
+- No custom projectile entity, custom damage type, or networking packet.
+- No skill tree, skill bar, Swordsman skill, HUD, GUI, Boss, dungeon, quest, recipe, loot table, or production server packaging.
+
+Implementation handoff:
+
+- Give `docs/plans/phase-4-active-skills-mana-implementation-plan.md` to the coding model.
+- Require it to read `README.md`, the handoff template, the Phase 4 design, and the current source files before coding.
+- Require full test and build verification plus manual skill testing before marking Phase 4 complete.
+
+## 2026-08-03 Phase 4 Plan Review
+
+Reviewed and hardened the Phase 4 design before coding.
+
+Final decisions:
+
+- Mana is Mage-only. Mage level 1 max mana is 45; Swordsman and None have 0.
+- Persist both `currentMana` and `manaInitialized`; keep `maxMana` derived.
+- Codec defaults are `currentMana = 0` and `manaInitialized = false` so old saves are distinct from legitimate initialized zero mana.
+- Arcane Bolt targets the nearest visible hostile enemy within 12 blocks and a 15-degree view cone.
+- Targets behind walls, behind the player, outside the cone, or outside range are invalid.
+- `SkillService` submits only 4.0 base damage. Existing `CombatEvents` appends `magicAttack` exactly once.
+- Mage level 1 expected unarmored RPG damage is 6.5, not 9.0.
+- Cooldown uses transient Minecraft item cooldown and is not persisted.
+- Successful casts use vanilla sound and particles; failures use Chinese action-bar feedback.
+- Manual verification is split into separate Mage, Swordsman, and real Phase 3 save-upgrade scenarios.
+
+Documentation completed:
+
+- Reworked `docs/design/rpgcore-phase-4-active-skills-mana.md` with fixed architecture and acceptance rules.
+- Rewrote `docs/plans/phase-4-active-skills-mana-implementation-plan.md` as Task 0-8.
+- Added `docs/handoff/phase-4-coding-agent-prompt.md` as the single file to give to the coding agent.
+
+Current status:
+
+- Phase 4 design and implementation plan are reviewed and ready for implementation.
+- No Phase 4 Java code has been implemented yet.
+
+## 2026-08-03
+
+Implemented RPGCore phase 4.
+
+Completed:
+
+- Extended `PlayerRpgData` with `currentMana` and `manaInitialized` fields.
+- Extended `ModAttachments` codec with optional mana fields defaulting to `0` and `false`.
+- Added `ManaService` with `maxMana`, `initializeIfNeeded`, `clamp`, `refill`, `spend`, and `regenerate`.
+- Added `ManaEvents` for login init, respawn refill, and tick-based regeneration.
+- Wired mana lifecycle: login init/clamp, respawn refill, class-selection refill, level-up refill.
+- Updated `/rpg stats` with `法力: current/max` and added `/rpg mana`.
+- Added `SkillCastResult`, `SkillRules`, and `SkillService` for `arcane_bolt`.
+- Converted `apprentice_staff` to `MageStaffItem` for right-click casting.
+- Skill targeting: 12-block range, 15-degree cone, line-of-sight, nearest valid Enemy.
+- Skill submits 4.0 base damage; existing `CombatEvents` appends `magicAttack` once.
+- Successful cast plays `ENCHANTMENT_TABLE_USE` sound and spawns `ENCHANT` particles.
+- Failures show Chinese action-bar feedback; no mana/cooldown consumed on failure.
+- 80 tests passing: 16 SkillRulesTest + 19 ManaServiceTest + 12 PlayerRpgDataTest + all existing Phase 1-3 tests.
+
+Notes:
+
+- Codec test could not run without Mojang Gson/serialization on the test classpath; codec defaults proven through constructor defaults and `optionalFieldOf` framework guarantees.
+- Cooldown uses transient Minecraft item cooldown and clears on reconnect (accepted in Phase 4).
+- `SkillService` deprecation warning on `playerAttack` damage source — current mappings behavior, will track for future.
+- Phase 4 does not add custom models, textures, projectiles, damage types, recipes, loot tables, HUD, GUI, networking packets, Swordsman skills, Bosses, dungeons, config files, or production server packaging.
+
+Manual verification status: code complete, manual verification pending (see Task 7 scenarios A/B/C).
+
+## 2026-08-03 Phase 4 Review Fixes
+
+Reviewed Phase 4 against the design and fixed three review findings plus one test gap.
+
+Fixed:
+
+- Extracted the `PlayerRpgData` codec into pure-Java `PlayerRpgDataCodec` (same package), so the codec can be unit-tested without the NeoForge classpath. `ModAttachments` now references it instead of defining it inline.
+- Added `testImplementation "com.mojang:datafixerupper:9.0.19"` so `com.mojang.serialization` (Codec/MapCodec/JsonOps) is available on the JUnit classpath.
+- Added `PlayerRpgDataCodecTest` covering: Phase 3 JSON without mana fields decodes to `currentMana = 0` / `manaInitialized = false`; legitimate `0 / true` survives a round-trip; positive mana round-trips; uninitialized zero mana round-trips.
+- Fixed `SkillService.findTarget` distance filtering: the final range check is now measured from the player's eye position to the target's bounding-box center (must be `<= 144`), not from entity origins, matching the Phase 4 design. The eye-center distance is used for both filtering and nearest-target selection.
+- Replaced the deprecated `Entity.hurt(DamageSource, float)` call with `hurtServer(ServerLevel, DamageSource, float)`, removing the compile-time deprecation warning.
+- `ManaService.refill` now also sets `manaInitialized = true`, so respawn/class-selection/level-up refills keep the initialized flag consistent with the data invariant.
+
+Verification:
+
+- `./gradlew test --rerun-tasks` passed with 85 tests (baseline 41 + 39 Phase 4 + 5 codec tests), 0 failures.
+- `./gradlew clean build` passed and produced `rpgcore-1.0.0.jar`.
+- Deprecation warning on the damage source call is gone.
+
+Manual verification status: Mage cast flow (right-click → staff skill → mana 45→27 with regen → 4.0 base damage to a zombie) confirmed in-game via temporary debug logging, which has since been removed.
+
+## 2026-08-03 Phase 4 Manual Verification Completed
+
+All three manual scenarios passed in-game.
+
+Scenario A (Mage):
+
+- Level 1 max mana is 45 and shows `45/45` after class selection.
+- First successful cast costs 20 mana, applies cooldown, damages the target, and plays vanilla sound/particles.
+- Casting during cooldown does not damage or spend mana.
+- Casting with insufficient mana fails without spending mana or applying cooldown.
+- No valid target (empty space, behind a wall, behind/outside the 15-degree cone, or beyond 12 blocks) does not spend mana or apply cooldown.
+- With two valid targets the nearer one is selected.
+- Mana regenerates 1 per second and never exceeds max.
+- Reconnect preserves current mana, including legitimate zero.
+- Respawn refills mana to max.
+- Skill kills still grant the existing RPG hostile-kill XP.
+- `/rpg stats` and `/rpg mana` show consistent values.
+
+Scenario B (Swordsman):
+
+- Mana displays `0/0`.
+- Apprentice Sword cannot cast.
+- A creatively obtained Apprentice Staff returns the Chinese wrong-class result and changes no resource or target health.
+
+Scenario C (Phase 3 save upgrade):
+
+- A real pre-mana world loads without codec errors.
+- Existing level, XP, total XP, and class remain intact.
+- Mage first login initializes to the current max and sets `manaInitialized = true`.
+- After spending to zero and reconnecting, mana remains zero instead of refilling.
+
+Phase 4 is now fully complete: automated (85 tests, clean build) and manual scenarios A/B/C all passed.
+
+下一步:
+
+- Phase 5 candidates: Swordsman active skill, second Mage skill, lightweight HUD, weapon restrictions and recipes, or enemy scaling.
